@@ -1,158 +1,290 @@
-<!DOCTYPE HTML>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <link rel="stylesheet" href="styleface.css">
-        
-    </head>
-    
-    
-    <body>
-        
-    <div class="menubar">
-        <a style="  margin-top:20px; "><🅿🅲🅸-Express>‎ ‎ ‎ ‎ </a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic document metadata and shared site stylesheet. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PCI-Express</title>
+
+    <!-- All page-wide colors, typography, spacing, and component styles live here. -->
+    <link rel="stylesheet" href="styleface.css">
+    <script src="site-nav.js" defer></script>
+</head>
+
+<body>
+    <!-- ============================================================
+         Primary navigation
+         The bar links the main areas of the site and remains shared
+         across each page.
+         ============================================================ -->
+    <nav class="site-menu" aria-label="Primary navigation">
+        <details class="site-menu-dropdown">
+            <summary>
+                <span>PCI-Express</span>
+                <span class="site-menu-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="site-menu-links">
+                <a href="index.html">Home</a>
+                <a href="robotics.html">Robotics</a>
+                <a href="repairs.html">Repairs</a>
+                <a href="software/androidapps.html">Android apps</a>
+                <a href="ctc.html">Contact</a>
+                <a href="https://github.com/PCI-Exp-rss/">GitHub</a>
+            </div>
+        </details>
+    </nav>
+
+    <!-- ============================================================
+         Discord presence card
+         This card starts hidden and is populated from the Lanyard API.
+         It contains the avatar, status dot, active devices, username,
+         custom status, current activity, and direct-message link.
+         ============================================================ -->
+    <section id="discord-widget" class="dc-card" style="display:none;" aria-label="Discord presence">
+        <!-- Profile information: avatar, status color, devices, name. -->
+        <div class="dc-user-section">
+            <div class="dc-avatar-wrapper">
+                <img id="dc-pfp" class="dc-avatar" src="" alt="Discord profile picture">
+                <div id="dc-dot" class="dc-dot" aria-hidden="true"></div>
+                <div id="dc-devices" class="dc-devices" aria-label="Active Discord devices"></div>
+            </div>
+
+            <div class="dc-info">
+                <div id="dc-username" class="dc-username"></div>
+                <div id="dc-status-text" class="dc-status-text"></div>
+            </div>
+        </div>
+
+        <!-- Current Rich Presence activity is inserted here by JavaScript. -->
+        <div id="dc-activity" class="dc-activity"></div>
+        <br> <br>
+        <!-- Direct-message action for the profile shown in the card. -->
+        <a href="https://discord.com/channels/@me/1209579752290131968">
+            <div class="m3capsulebutton" style="font-size:12px;"><b>Add To Direct Messages</b></div>
+        </a>
+    </section>
+
+    <section class="repair-highlights" aria-label="Repair highlights">
+        <div class="repair-highlight repair-stat">
+            <div class="brightdiv shape-cookie-9-sided"><strong>10+</strong></div>
+            <span>Devices saved</span>
+        </div>
+        <div class="repair-highlight repair-stat">
+            <div class="brightdiv shape-clover-4-leaf"><strong>$300+</strong></div>
+            <span>Profit made</span>
+        </div>
+        <a class="repair-highlight repair-highlight-link" href="repairs/whyrepair.html">
+            <span class="brightdiv shape-slanted">Why repair?</span>
+            <span class="material-symbol" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a class="repair-highlight repair-highlight-link" href="repairs/getstarted.html">
+            <span class="brightdiv shape-pill">How to get started with repair</span>
+            <span class="material-symbol" aria-hidden="true">arrow_forward</span>
+        </a>
+    </section>
+
+    <!-- ============================================================
+         Main content
+         Each maindiv is a simple, linkable content section.
+         ============================================================ -->
+    <main>
+        <section class="topdiv" aria-labelledby="repairs-heading">
+            <h1 id="repairs-heading">Get a Look at My Repairs</h1>
+            <h2><a href="repairs.html" class="m3capsulebutton">View my repairs</a></h2>
+        </section>
+
+        <section class="bottomdiv" aria-labelledby="future-heading">
+            <h1 id="future-heading">Android Apps</h1>
+            <h2><a href="software/androidapps.html" class="m3capsulebutton">Releases</a></h2>
+        </section>
+    </main>
+
+    <!-- ============================================================
+         Discord presence script
+         Fetches public status data from Lanyard, formats it, and updates
+         the widget. The refresh interval is deliberately separate from
+         the markup so the card can be restyled without changing logic.
+         ============================================================ -->
+    <script>
+        async function fetchDiscordStatus() {
+            try {
+                // Request public presence data for one Discord user.
+                const response = await fetch(
+                    "https://api.lanyard.rest/v1/users/1209579752290131968"
+                );
+                const { data } = await response.json();
+
+                // Stop cleanly if Lanyard has no available user data.
+                if (!data) {
+                    return;
+                }
+
+                // Map Discord presence states to visible status-dot colors.
+                const colors = {
+                    online: "#23a559",
+                    idle: "#f0b232",
+                    dnd: "#f23f43",
+                    offline: "#80848e"
+                };
+                const statusColor =
+                    colors[data.discord_status] || colors.offline;
+
+                // Discord avatars are either animated GIFs or static PNGs.
+                const avatarExtension =
+                    data.discord_user.avatar.startsWith("a_") ? "gif" : "png";
+
+                document.getElementById("dc-pfp").src =
+                    `https://cdn.discordapp.com/avatars/${data.discord_user.id}/${data.discord_user.avatar}.${avatarExtension}?size=128`;
+                document.getElementById("dc-dot").style.backgroundColor =
+                    statusColor;
+                document.getElementById("dc-username").textContent =
+                    data.discord_user.global_name ||
+                    data.discord_user.username;
+
+                // A custom status (activity type 4) may include an emoji.
+                const customStatus = data.activities.find(
+                    activity => activity.type === 4
+                );
+                let statusText = "";
+
+                if (customStatus) {
+                    statusText = customStatus.state || "";
+
+                    if (customStatus.emoji) {
+                        const emojiText = customStatus.emoji.id
+                            ? `:${customStatus.emoji.name}:`
+                            : customStatus.emoji.name;
+                        statusText = `${emojiText} ${statusText}`.trim();
+                    }
+                }
+
+                document.getElementById("dc-status-text").textContent =
+                    statusText;
+
+                // SVG icons identify desktop, mobile, and web presence.
+                const deviceIcons = {
+                    desktop:
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+                    mobile:
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
+                    web:
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+                };
+
+                const activeDevices = [];
+                if (data.active_on_discord_desktop) {
+                    activeDevices.push(deviceIcons.desktop);
+                }
+                if (data.active_on_discord_mobile) {
+                    activeDevices.push(deviceIcons.mobile);
+                }
+                if (data.active_on_discord_web) {
+                    activeDevices.push(deviceIcons.web);
+                }
+
+                const deviceContainer =
+                    document.getElementById("dc-devices");
+                deviceContainer.style.color = statusColor;
+
+                if (activeDevices.length > 0) {
+                    // The first device is shown normally; extra devices are
+                    // represented with a compact count badge and tooltip.
+                    let deviceHtml =
+                        `<div class="dev-wrapper">${activeDevices[0]}`;
+
+                    if (activeDevices.length > 1) {
+                        deviceHtml +=
+                            `<div class="dev-badge">+${activeDevices.length - 1}</div>`;
+
+                        let tooltipHtml =
+                            '<div class="dev-tooltip">';
+                        for (let i = 1; i < activeDevices.length; i++) {
+                            tooltipHtml += activeDevices[i];
+                        }
+                        tooltipHtml += "</div>";
+                        deviceHtml += tooltipHtml;
+                    }
+
+                    deviceHtml += "</div>";
+                    deviceContainer.innerHTML = deviceHtml;
+                    deviceContainer.style.display = "flex";
+                } else {
+                    deviceContainer.innerHTML = "";
+                    deviceContainer.style.display = "none";
+                }
+
+                // Find Rich Presence activity other than the custom status.
+                const richPresence =
+                    data.activities.find(activity => activity.type !== 4);
+                const activityContainer =
+                    document.getElementById("dc-activity");
+
+                if (richPresence) {
+                    let activityIcon = "";
+
+                    if (
+                        richPresence.assets &&
+                        richPresence.assets.large_image
+                    ) {
+                        const imageUrl =
+                            richPresence.assets.large_image.startsWith(
+                                "mp:external"
+                            )
+                                ? `https://media.discordapp.net/external/${richPresence.assets.large_image.replace("mp:external/", "")}`
+                                : `https://cdn.discordapp.com/app-assets/${richPresence.application_id}/${richPresence.assets.large_image}.png`;
+
+                        activityIcon =
+                            `<img src="${imageUrl}" alt="${richPresence.name} activity icon">`;
+                    } else {
+                        // A neutral placeholder is used when no activity image exists.
+                        activityIcon =
+                            '<div style="width:48px; height:48px; border-radius:8px; background:currentColor; opacity:0.1; flex-shrink:0;"></div>';
+                    }
+
+                    activityContainer.innerHTML = `
+                        ${activityIcon}
+                        <div class="dc-activity-info">
+                            <div class="dc-activity-name">${richPresence.name}</div>
+                            ${richPresence.details
+                                ? `<div class="dc-activity-details"><span>Details</span><span>${richPresence.details}</span></div>`
+                                : ""}
+                            ${richPresence.state
+                                ? `<div class="dc-activity-details"><span>Status</span><span>${richPresence.state}</span></div>`
+                                : ""}
+                        </div>
+                    `;
+                    activityContainer.style.display = "flex";
+                } else {
+                    activityContainer.innerHTML = "";
+                    activityContainer.style.display = "none";
+                }
+
+                // Reveal the completed widget once all presence data is ready.
+                document.getElementById("discord-widget").style.display =
+                    "flex";
+            } catch (error) {
+                // A network or API failure should not interrupt the rest of the page.
+                console.error("Failed to fetch Lanyard data:", error);
+            }
+        }
+
+        // Load immediately, then refresh presence periodically instead of
+        // every 100 milliseconds.
+        fetchDiscordStatus();
+        setInterval(fetchDiscordStatus, 30000);
+    </script>
+
+    <!-- ============================================================
+         Footer
+         Copyright and privacy information stay outside the main content.
+         ============================================================ -->
+    <footer class="topdiv" style="padding:50px; margin-top:180px;">
+        (C) 2026
         <br>
-        <a href="repairs.html" style="  margin-top:20px;">My repairs  </a>
-        <a href="guides.html" style="  margin-top:20px;">Guides  </a>
-        <a href="https://github.com/PCI-Exp-rss/" style="  margin-top:20px;">My Software</a>
-        <a href="ctc.html" style="  margin-top:20px;">Contact</a>
-    </div>
-    <br>
-
-    <div id="discord-widget" class="dc-card" style="display: none;">
-    <div class="dc-user-section" style="display: flex;">
-      <div class="dc-avatar-wrapper">
-        <img id="dc-pfp" class="dc-avatar" src="" alt="Profile Picture">
-        <div id="dc-dot" class="dc-dot"></div>
-        <div id="dc-devices" class="dc-devices"></div>
-      </div>
-      <div class="dc-info">
-        <div id="dc-username" class="dc-username"></div>
-        <div id="dc-status-text" class="dc-status-text"></div>
-      </div>
-    </div>
-    <div id="dc-activity" class="dc-activity">
-      </div>
-      <img style="position:absolute; top:85px; left:300px; height:20%;"src="https://codehs.com/uploads/4889c0a4139d5b4ea7ebc017fdd59cc2">
-      <a href="https://discord.com/channels/@me/1209579752290131968" style="font-size:20px;"><div class="maindiv" style="align:left;" >> Add To Direct Messages</div></a>
-  </div>
-  
-  <br><br>
-    
-    <div class="maindiv">
-        <h1>Get a Look at My Repairs</h1>
-        <h2><a href="repairs.html">>repairs.html</a></h2>
-    </div>
-    <br>
-    <br>
-    <div class="maindiv">
-        <h1>Android Apps And More Coming Soon</h1>
-        <h2><a href="repairs.html">>Things to come</a></h2>
-    </div>
-    
-    
-        
-        <script src="script.js"></script>
-        <script> async function fetchDiscordStatus() {
-    try {
-      const res = await fetch("https://api.lanyard.rest/v1/users/1209579752290131968");
-      const { data } = await res.json();
-      if (!data) return;
-
-      const colors = { online: '#23a559', idle: '#f0b232', dnd: '#f23f43', offline: '#80848e' };
-      const statusColor = colors[data.discord_status] || colors.offline;
-
-      const ext = data.discord_user.avatar.startsWith('a_') ? 'gif' : 'png';
-      document.getElementById('dc-pfp').src = `https://cdn.discordapp.com/avatars/${data.discord_user.id}/${data.discord_user.avatar}.${ext}?size=128`;
-      document.getElementById('dc-dot').style.backgroundColor = statusColor;
-      document.getElementById('dc-username').textContent = data.discord_user.global_name || data.discord_user.username;
-
-      const customStatus = data.activities.find(a => a.type === 4);
-      let statusText = "No custom status";
-      if (customStatus) {
-        statusText = customStatus.state || "";
-        if (customStatus.emoji) {
-          const emojiStr = customStatus.emoji.id ? `:${customStatus.emoji.name}:` : customStatus.emoji.name;
-          statusText = `${emojiStr} ${statusText}`.trim();
-        }
-      }
-      document.getElementById('dc-status-text').textContent = statusText;
-
-      const devIcons = {
-        desktop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-        mobile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
-        web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
-      };
-
-      let activeDevices = [];
-      if (data.active_on_discord_desktop) activeDevices.push(devIcons.desktop);
-      if (data.active_on_discord_mobile) activeDevices.push(devIcons.mobile);
-      if (data.active_on_discord_web) activeDevices.push(devIcons.web);
-
-      const devContainer = document.getElementById('dc-devices');
-      devContainer.style.color = statusColor;
-
-      if (activeDevices.length > 0) {
-        devContainer.style.display = 'flex';
-        let html = `<div class="dev-wrapper">${activeDevices[0]}`;
-        if (activeDevices.length > 1) {
-          html += `<div class="dev-badge">+${activeDevices.length - 1}</div>`;
-          let hoverHtml = `<div class="dev-tooltip">`;
-          for(let i = 1; i < activeDevices.length; i++) hoverHtml += activeDevices[i];
-          hoverHtml += `</div>`;
-          html += hoverHtml;
-        }
-        html += `</div>`;
-        devContainer.innerHTML = html;
-      } else {
-        devContainer.style.display = 'none';
-        devContainer.innerHTML = '';
-      }
-
-      const rp = data.activities.find(a => a.type !== 4);
-      const actContainer = document.getElementById('dc-activity');
-      if (rp) {
-        let imgHtml = '';
-        if (rp.assets && rp.assets.large_image) {
-          let imgUrl = rp.assets.large_image.startsWith('mp:external') 
-            ? `https://media.discordapp.net/external/${rp.assets.large_image.replace('mp:external/','')}` 
-            : `https://cdn.discordapp.com/app-assets/${rp.application_id}/${rp.assets.large_image}.png`;
-          imgHtml = `<img src="${imgUrl}" alt="Activity Icon">`;
-        } else {
-          imgHtml = `<div style="width:48px; height:48px; border-radius:8px; background:currentColor; opacity:0.1; flex-shrink:0;"></div>`;
-        }
-
-        actContainer.innerHTML = `
-          ${imgHtml}
-          <div class="dc-activity-info">
-            <div class="dc-activity-name">${rp.name}</div>
-            ${rp.details ? `<div class="dc-activity-details">${rp.details}</div>` : ''}
-            ${rp.state ? `<div class="dc-activity-details">${rp.state}</div>` : ''}
-          </div>
-        `;
-        actContainer.style.display = 'flex';
-      } else {
-        actContainer.style.display = 'none';
-        actContainer.innerHTML = '';
-      }
-
-      document.getElementById('discord-widget').style.display = 'flex';
-
-    } catch(e) {
-      console.error("Failed to fetch Lanyard data:", e);
-    }
-  }
-
-  fetchDiscordStatus();
-  setInterval(fetchDiscordStatus, 100);</script>
-    </body>
-
-    <footer style="background-color: rgba(128, 128, 128, 0.5); padding:50px; margin-top:100px">
-        (C) 2026 
-        <br>
-        No Cookies, Trackers, Or AI Code used.
-        <div style="display:flex; margin-top:10px" class="maindiv"> <a href="privacy.html"><b>Privacy Notice</b></a></div>
+        No Cookies, Trackers, or Ads
+        <div style="margin-top:10px;" class="m3capsulebutton">
+            <a href="privacy.html"><b>Privacy Notice</b></a>
+        </div>
     </footer>
-
-
+</body>
 </html>
