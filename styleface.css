@@ -190,6 +190,9 @@ a:hover {
 
 .round-button {
     display: grid;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     width: 48px;
     height: 48px;
     padding: 0;
@@ -200,12 +203,30 @@ a:hover {
     color: #f5f7fa;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.2s ease;
 }
 
-.round-button:hover,
-.round-button:focus-visible {
+.round-button::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
     background-color: #34495c;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Cpath%20d%3D'M39.81%206C45.59%200.76%2054.41%200.76%2060.19%206C63.13%208.67%2067%2010.08%2070.96%209.92C78.76%209.62%2085.51%2015.29%2086.57%2023.02C87.11%2026.95%2089.16%2030.52%2092.3%2032.95C98.47%2037.73%20100%2046.41%2095.84%2053.02C93.72%2056.37%2093.01%2060.43%2093.85%2064.31C95.5%2071.93%2091.09%2079.57%2083.66%2081.95C79.88%2083.16%2076.73%2085.81%2074.88%2089.32C71.24%2096.23%2062.96%2099.24%2055.73%2096.29C52.06%2094.79%2047.94%2094.79%2044.27%2096.29C37.04%2099.24%2028.76%2096.23%2025.12%2089.32C23.27%2085.81%2020.12%2083.16%2016.34%2081.95C8.91%2079.57%204.5%2071.93%206.15%2064.31C6.99%2060.43%206.28%2056.37%204.16%2053.02C0%2046.41%201.53%2037.73%207.7%2032.95C10.84%2030.52%2012.89%2026.95%2013.43%2023.02C14.49%2015.29%2021.24%209.62%2029.04%209.92C33%2010.08%2036.87%208.67%2039.81%206Z'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+    content: "";
+    opacity: 0;
+    transform: rotate(0deg);
+    transition: transform 0.2s ease-out, opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.round-button:hover::before,
+.round-button:focus-visible::before {
+    opacity: 1;
+    transform: rotate(45deg);
+}
+
+.round-button > .material-symbol {
+    position: relative;
+    z-index: 1;
 }
 
 .round-button:focus-visible {
@@ -263,11 +284,11 @@ main {
 }
 
 .topdiv {
-    margin: 0 2px;
+    margin: 24px 2px 0;
     padding: 10px;
     padding-top: 20px;
 
-    border-radius: 12px 12px 4px 4px;
+    border-radius: 24px 24px 4px 4px;
     background-color: #111b24;
     transition: 0.2s;
 }
@@ -341,7 +362,7 @@ main {
 .bottomdiv {
     margin: 0 2px;
     padding: 10px;
-    border-radius: 4px 4px 12px 12px;
+    border-radius: 4px 4px 24px 24px;
     background-color: #111b24;
     transition: 0.2s;
 }
@@ -358,6 +379,10 @@ main {
     border-radius: 16px;
     background-color: #111b24;
     transition: 0.2s;
+}
+
+.singlediv {
+    border-radius: 24px;
 }
 
 .maindiv:hover,
