@@ -279,7 +279,7 @@ main {
     color: inherit;
 }
 
-.repair-list > a > section {
+.repair-list > a > div {
     margin: 0 2px;
 }
 
@@ -433,6 +433,7 @@ img {
     height: auto;
     border-radius: 2px;
     transition: 0.15s;
+    margin:5%;
 }
 
 img:hover {
